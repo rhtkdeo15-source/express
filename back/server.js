@@ -17,14 +17,22 @@ let connection;
 // 작업 공간
 // =============== STUDENT 시작====================
 app.get('/student', async (req, res) => {
-  const { keyword } = req.query;
-  const { searchOption } = req.query;
+  const { keyword,searchOption } = req.query;
+  
   try {
     let query = `
       SELECT * 
       FROM STUDENT
-      WHERE STU_NAME LIKE '%' || '${keyword}' || '%'
     `
+    if (searchOption=='stuno'){
+      query+=`
+      WHERE STU_NO LIKE '%${keyword}%'
+      `
+    } else if (searchOption=='stuname'){
+      query+=`
+      WHERE STU_NAME LIKE '%${keyword}%'
+      `
+    }
 
     const result = await connection.execute(query);
     const columnNames = result.metaData.map(column => column.name);
