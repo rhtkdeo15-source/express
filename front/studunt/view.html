@@ -28,6 +28,7 @@
          {{info}}
          <hr>
          <button @click="fnRemove">삭제</button>
+         <button @click="fnEdit">수정</button>
     </div>
 </body>
 </html>
@@ -62,6 +63,9 @@
                         alert("삭제 됨!")
                         location.href = "list.html"
                     })
+            },
+            fnEdit : function(){
+                location.href = "edit.html?stuNo="+this.stuNo;
             }
         }, // methods
         mounted() {
