@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <style>
+        table, tr, td, th {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 5px 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: beige;
+        }
+
+        tr:nth-child(even) {
+            background-color: azure;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+
+        <!-- 파일 선택 -->
+        <div>
+            파일업로드 :
+            <input type="file" @change="fnFileChange">
+        </div>
+
+        <!-- 선택한 파일명 -->
+        <div v-if="selectedFile">
+            선택한 파일 : {{ selectedFile.name }}
+        </div>
+
+        <!-- 업로드 버튼 -->
+        <div>
+            <button @click="fnUpload">업로드</button>
+        </div>
+
+        <!-- 업로드 결과 -->
+        <div v-if="uploadResult">
+            <p>{{ uploadResult.message }}</p>
+            <p>파일명 : {{ uploadResult.filename }}</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
+
+<script>
+    const app = Vue.createApp({
+
+        data() {
+            return {
+                selectedFile: null,
+                uploadResult: null
+            }
+        },
+
+        methods: {
+
+            // 파일 선택
+            fnFileChange(event) {
+                let self = this;
+
+                self.selectedFile = event.target.files[0];
+                self.uploadResult = null;
+
+                console.log(self.selectedFile);
+            },
+
+            // 파일 업로드
+            fnUploadFile() {
+                let self = this;
+
+                const formData = new FormData();
+
+                formData.append("file", self.selectedFile);
+                formData.append("qqq", "test");
+
+                fetch("http://localhost:3000/user/upload", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error("업로드 실패");
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    console.log(data);
+
+                    self.uploadResult = data;
+
+                    alert(data.message);
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("업로드 중 오류가 발생했습니다.");
+                });
+            },
+
+            // 업로드 버튼 클릭
+            fnUpload() {
+                let self = this;
+
+                if (self.selectedFile) {
+                    self.fnUploadFile();
+                } else {
+                    alert("파일을 선택해주세요.");
+                }
+            }
+
+        },
+
+        mounted() {
+            let self = this;
+        }
+
+    });
+
+    app.mount('#app');
+</script>
